@@ -1,26 +1,88 @@
 @import "tailwindcss";
 
+/*
+ * 原稿用紙をもとにした配色。
+ * ink（ブルーブラック）は自分の文章と操作、shu（朱）はAIが直した箇所とエラーにだけ使う。
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  color-scheme: light dark;
+  --desk: #b4ccc3;
+  --paper: #fcfdfb;
+  --rule: #c5d8d0;
+  --ink: #1b2b44;
+  --muted: #52625f;
+  --shu: #c8321a;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --desk: #29433b;
+    --paper: #15211f;
+    --rule: #2f4640;
+    --ink: #e3ebe7;
+    --muted: #a3b5ae;
+    --shu: #ff8f73;
   }
 }
 
+@theme inline {
+  --color-desk: var(--desk);
+  --color-paper: var(--paper);
+  --color-rule: var(--rule);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-shu: var(--shu);
+  --font-sans: "BIZ UDPGothic", "Yu Gothic UI", "Hiragino Sans", sans-serif;
+  --font-mincho: "BIZ UDMincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
+}
+
+html {
+  scrollbar-gutter: stable; /* スクロールバーが出ても画面が横にずれないようにする */
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--desk);
+  color: var(--ink);
+}
+
+/* 原稿の罫線。行の高さと罫線の間隔をそろえ、文字が必ず行の中に収まるようにする */
+@utility manuscript {
+  --line: 2.25rem;
+  font-family: var(--font-mincho);
+  font-size: 1.0625rem;
+  line-height: var(--line);
+  background-image: linear-gradient(
+    to bottom,
+    transparent calc(var(--line) - 1px),
+    var(--rule) calc(var(--line) - 1px)
+  );
+  background-size: 100% var(--line);
+  background-attachment: local; /* 入力欄をスクロールしても、罫線が文字についてくる */
+}
+
+/* 朱入れ：削った言葉には取り消し線、足した言葉には下線を引く */
+.shuire del {
+  color: var(--muted);
+  text-decoration: line-through 2px var(--shu);
+}
+
+.shuire ins {
+  color: var(--shu);
+  text-decoration: none;
+  padding-bottom: 4px; /* 下線が文字に重ならないように離す */
+  background: linear-gradient(var(--shu), var(--shu)) 0 100% / 100% 2px no-repeat;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .shuire ins {
+    animation: draw-line 500ms ease-out;
+  }
+}
+
+@keyframes draw-line {
+  from {
+    background-size: 0 2px;
+  }
 }
